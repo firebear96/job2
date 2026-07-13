@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 직업 관상 테스트 - 내 얼굴이 말해주는 내 천직은?</title>
+  <meta name="description" content="인공지능 모델로 나의 얼굴 관상을 분석하여 가장 싱크로율이 높은 천직과 매칭 확률을 보여주는 유쾌한 테스트 사이트입니다.">
+  
+  <!-- Font integration -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- TensorFlow & Teachable Machine CDN Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+</head>
+<body class="cyber-grid-bg">
+  <!-- Glowing neon backdrops -->
+  <div class="glow-orb glow-orb-purple"></div>
+  <div class="glow-orb glow-orb-cyan"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="protocol-tag animate-pulse">
+        <span class="pulse-dot"></span>
+        AI FACE INTERPRETATION PROTOCOL
+      </div>
+      <h1 class="main-title">AI 직업 관상 테스트</h1>
+      <p class="subtitle">내 얼굴이 말해주는 내 천직은? 첨단 AI 분석으로 당신의 진짜 잠재력을 해독합니다.</p>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-card-wrapper">
+      
+      <!-- STATE 1: UPLOAD STATE -->
+      <section id="state-upload" class="glass-panel active">
+        <!-- Sci-fi Corner Brackets -->
+        <div class="bracket top-left"></div>
+        <div class="bracket top-right"></div>
+        <div class="bracket bottom-left"></div>
+        <div class="bracket bottom-right"></div>
+
+        <h2 class="section-title">[ CAMERA / IMAGE UPLOAD ]</h2>
+        <p class="section-subtitle">분석하고 싶은 얼굴 사진을 등록해주세요.</p>
+
+        <!-- Drag & Drop Zone -->
+        <div id="drop-zone" class="upload-box">
+          <input type="file" id="file-input" accept="image/*" class="hidden-input">
+          
+          <!-- Empty State View -->
+          <div id="upload-empty-state" class="upload-prompt">
+            <div class="upload-icon-container">
+              <svg class="upload-svg" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15a2.25 2.25 0 002.25-2.25V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"></path>
+              </svg>
+            </div>
+            <p class="upload-main-text">얼굴 사진을 이곳에 드래그하거나 클릭하세요</p>
+            <p class="upload-sub-text">PNG, JPG, WEBP 지원 (정면 사진 권장)</p>
+          </div>
+
+          <!-- Preview State View (hidden initially) -->
+          <div id="upload-preview-state" class="upload-preview hidden">
+            <img id="image-preview" src="" alt="Face preview" class="preview-img">
+            <div class="change-overlay">
+              <svg class="change-svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path>
+              </svg>
+              <span>다른 사진으로 변경</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <button id="btn-analyze" class="btn btn-primary disabled" disabled>
+          나의 직업 유추하기
+        </button>
+      </section>
+
+      <!-- STATE 2: SCANNING STATE -->
+      <section id="state-scanning" class="glass-panel hidden">
+        <div class="bracket top-left"></div>
+        <div class="bracket top-right"></div>
+        <div class="bracket bottom-left"></div>
+        <div class="bracket bottom-right"></div>
+
+        <h2 class="section-title text-cyan animate-pulse">[ SCANNING PROTOCOL ACTIVE ]</h2>
+        <p class="section-subtitle">인공지능 모델이 얼굴 데이터를 정밀 분석 중입니다.</p>
+
+        <!-- Photo Scanning Wrapper -->
+        <div class="scanning-photo-box">
+          <img id="scanning-image" src="" alt="Scanning Target" class="scanned-grayscale-img">
+          
+          <!-- CRT screen scan line layout -->
+          <div class="holo-overlay"></div>
+          
+          <!-- Moving laser line -->
+          <div class="laser-scanner"></div>
+
+          <!-- Futuristic HUD overlays -->
+          <div class="hud-tag hud-top-left">LUMINANCE: <span id="hud-luminance">--</span>%</div>
+          <div class="hud-tag hud-bottom-right">NOISE: <span id="hud-noise">--</span>%</div>
+        </div>
+
+        <!-- Console Log Output -->
+        <div class="console-box">
+          <div id="console-logs" class="console-lines">
+            <!-- Populated via script -->
+          </div>
+          <span class="blinking-cursor"></span>
+        </div>
+      </section>
+
+      <!-- STATE 3: RESULT STATE -->
+      <section id="state-result" class="result-layout-grid hidden">
+        
+        <!-- Left Panel: Profile and Tech Specs -->
+        <div class="glass-panel profile-panel">
+          <div class="bracket top-left"></div>
+          <div class="bracket top-right"></div>
+          <div class="bracket bottom-left"></div>
+          <div class="bracket bottom-right"></div>
+
+          <div class="profile-card">
+            <span class="spec-id-tag" id="result-target-id">TARGET ID: F-#####</span>
+            
+            <div class="profile-img-container">
+              <img id="result-image" src="" alt="Result profile" class="profile-img">
+              <div class="hud-watermark">SCAN COMPLETED</div>
+            </div>
+
+            <!-- Tech Stats Table -->
+            <div class="tech-spec-table">
+              <div class="spec-row">
+                <span class="spec-label">IMAGE HASH:</span>
+                <span class="spec-value text-purple" id="spec-hash">#00F0FF</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">BRIGHTNESS:</span>
+                <span class="spec-value" id="spec-brightness">85%</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">CONTRAST RATIO:</span>
+                <span class="spec-value" id="spec-contrast">70%</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">COMPLEXITY:</span>
+                <span class="spec-value" id="spec-complexity">92%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Job analysis result -->
+        <div class="glass-panel detail-panel">
+          <div class="bracket top-left-purple"></div>
+          <div class="bracket top-right-purple"></div>
+          <div class="bracket bottom-left-purple"></div>
+          <div class="bracket bottom-right-purple"></div>
+
+          <div class="result-details">
+            <div class="result-header">
+              <span class="spec-id-tag text-purple">[ QUANTUM JOB PROFILE MATCH ]</span>
+              <h3 class="result-job-title" id="result-job-title">의사 (Doctor)</h3>
+            </div>
+
+            <!-- Humorous description -->
+            <div class="job-description-box">
+              <h4 class="mini-title">직업 관상 해독 결과</h4>
+              <p class="description-text" id="result-job-description">
+                생과 사를 가르는 메스의 지배자. 차가운 이성과 뜨거운 심장을 가졌으며...
+              </p>
+            </div>
+
+            <!-- Visualization: top-3 progress bars -->
+            <div class="progress-visualization-box">
+              <h4 class="mini-title">종합 직업 매칭 결과 (Top 3)</h4>
+              <div id="progress-bars-container" class="bars-container">
+                <!-- Top 3 progress bars generated dynamically -->
+              </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="action-buttons-container">
+              <button id="btn-retry" class="btn btn-secondary">
+                <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path>
+                </svg>
+                다시 테스트하기
+              </button>
+              <button id="btn-copy-link" class="btn btn-primary glow-purple">
+                <svg class="btn-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5A3.375 3.375 0 006.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0015 2.25h-1.5a2.251 2.251 0 00-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 00-9-9z"></path>
+                </svg>
+                결과 링크 복사하기
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="app-footer">
+      &copy; 2026 QUANTUM ANALYTICAL LABS. POWERED BY GOOGLE TEACHABLE MACHINE. ALL RIGHTS RESERVED.
+    </footer>
+  </div>
+
+  <!-- Copied toast notification -->
+  <div id="toast" class="toast-notification hidden">
+    <svg class="toast-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <span id="toast-text">결과 링크가 클립보드에 복사되었습니다!</span>
+  </div>
+
+  <!-- Custom Logic Script -->
+  <script src="app.js"></script>
+</body>
+</html>
