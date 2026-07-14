@@ -1,5 +1,5 @@
 // Teachable Machine Model URL
-const MODEL_URL = "https://teachablemachine.withgoogle.com/models/z1piSbkqF/";
+const MODEL_URL = "https://teachablemachine.withgoogle.com/models/SlzsWqKvG/";
 
 // Preset Job Data
 const JOB_PRESETS = {
